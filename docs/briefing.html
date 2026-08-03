@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+</head>
+<body>
+<title>AI 驱动的 WLAN 信令测试</title>
+<style>
+  :root{
+    --bg:#0b0f13; --surface:#131b22; --surface2:#1a242c; --line:#27333d;
+    --ink:#dbe6ec; --muted:#8494a0; --faint:#5d6c77;
+    --accent:#36d2c0; --accent-ink:#0b0f13; --accent-dim:rgba(54,210,192,.13);
+    --hot:#f2a63b; --good:#54c98a; --bad:#e06a6a;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --maxw:760px;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --bg:#f2f5f4; --surface:#ffffff; --surface2:#e9eeee; --line:#d5dedd;
+      --ink:#16222a; --muted:#586a74; --faint:#8797a0;
+      --accent:#0c9585; --accent-ink:#ffffff; --accent-dim:rgba(12,149,133,.10);
+      --hot:#bf7513; --good:#1f9b5f; --bad:#c6483f;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0b0f13; --surface:#131b22; --surface2:#1a242c; --line:#27333d;
+    --ink:#dbe6ec; --muted:#8494a0; --faint:#5d6c77;
+    --accent:#36d2c0; --accent-ink:#0b0f13; --accent-dim:rgba(54,210,192,.13);
+    --hot:#f2a63b; --good:#54c98a; --bad:#e06a6a;
+  }
+  :root[data-theme="light"]{
+    --bg:#f2f5f4; --surface:#ffffff; --surface2:#e9eeee; --line:#d5dedd;
+    --ink:#16222a; --muted:#586a74; --faint:#8797a0;
+    --accent:#0c9585; --accent-ink:#ffffff; --accent-dim:rgba(12,149,133,.10);
+    --hot:#bf7513; --good:#1f9b5f; --bad:#c6483f;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.75;
+    -webkit-font-smoothing:antialiased;margin:0}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 22px}
+  ::selection{background:var(--accent);color:var(--accent-ink)}
+
+  .topbar{position:sticky;top:0;z-index:5;backdrop-filter:blur(8px);
+    background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
+  .topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:52px}
+  .brand{font-family:var(--mono);font-size:12.5px;letter-spacing:.05em;color:var(--muted)}
+  .brand b{color:var(--ink)}
+  .toggle{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+    color:var(--muted);background:transparent;border:1px solid var(--line);
+    border-radius:999px;padding:5px 12px;cursor:pointer}
+  .toggle:hover{border-color:var(--accent);color:var(--accent)}
+  .toggle:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+  header.hero{padding:66px 0 34px;position:relative;overflow:hidden}
+  .eyebrow{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+    color:var(--accent);margin:0 0 18px}
+  h1{font-size:clamp(32px,6vw,56px);line-height:1.05;margin:0;font-weight:760;
+    letter-spacing:-.02em;text-wrap:balance}
+  .lede{font-size:clamp(17px,2.4vw,20px);color:var(--muted);margin:22px 0 0;max-width:40em;text-wrap:pretty}
+  .trace{width:100%;height:66px;display:block;margin-top:30px;overflow:visible}
+  .trace path{fill:none;stroke:var(--accent);stroke-width:1.6;
+    stroke-dasharray:1600;stroke-dashoffset:1600;animation:draw 2.1s ease-out .2s forwards}
+  .trace .base{stroke:var(--line);stroke-width:1;animation:none;stroke-dasharray:0}
+  @keyframes draw{to{stroke-dashoffset:0}}
+  @media (prefers-reduced-motion:reduce){.trace path{animation:none;stroke-dashoffset:0}}
+
+  .specs{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:8px 0}
+  .specs div{background:var(--surface);padding:15px 16px}
+  .specs dt{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--faint);margin:0 0 6px}
+  .specs dd{margin:0;font-size:14px;font-weight:600;line-height:1.35}
+  .specs dd b{color:var(--accent);font-family:var(--mono)}
+  @media(max-width:620px){.specs{grid-template-columns:repeat(2,1fr)}}
+
+  section{padding:42px 0;border-top:1px solid var(--line)}
+  .kicker{font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--accent);
+    margin:0 0 10px;display:flex;align-items:center;gap:10px}
+  .kicker i{font-style:normal;color:var(--faint)}
+  h2{font-size:clamp(22px,3.4vw,30px);margin:0 0 14px;font-weight:720;letter-spacing:-.01em;text-wrap:balance}
+  p{margin:0 0 15px}
+  p.muted{color:var(--muted)}
+  strong{font-weight:680}
+  .em{color:var(--accent);font-weight:680}
+
+  .flow{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0 4px;align-items:stretch}
+  .flow .s{flex:1;min-width:130px;background:var(--surface);border:1px solid var(--line);
+    border-radius:11px;padding:14px 15px}
+  .flow .s .n{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em}
+  .flow .s h4{margin:6px 0 3px;font-size:14.5px;font-weight:680}
+  .flow .s p{margin:0;font-size:12.5px;color:var(--muted)}
+  .flow .arw{align-self:center;color:var(--faint);font-family:var(--mono)}
+  @media(max-width:600px){.flow .arw{display:none}.flow .s{min-width:44%}}
+
+  .feats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+  @media(max-width:560px){.feats{grid-template-columns:1fr}}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:17px 19px}
+  .feat .t{font-weight:700;margin:0 0 6px;font-size:15.5px}
+  .feat .t span{color:var(--accent);font-family:var(--mono);font-size:13px;margin-right:8px}
+  .feat .d{font-size:13.5px;color:var(--muted);margin:0}
+
+  .statbig{background:linear-gradient(180deg,var(--accent-dim),transparent),var(--surface);
+    border:1px solid var(--line);border-radius:14px;padding:22px 24px;
+    display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;margin:20px 0}
+  .statbig .big{font-family:var(--mono);font-size:clamp(42px,10vw,66px);font-weight:760;
+    color:var(--accent);line-height:.9;letter-spacing:-.03em}
+  .statbig .lbl b{display:block;font-size:15.5px;font-weight:700;margin-bottom:3px}
+  .statbig .lbl span{font-size:13.5px;color:var(--muted)}
+  @media(max-width:520px){.statbig{grid-template-columns:1fr;gap:10px;text-align:left}}
+
+  ul.clean{margin:14px 0;padding-left:0;list-style:none;display:grid;gap:11px}
+  ul.clean li{padding-left:24px;position:relative;font-size:15px}
+  ul.clean li::before{content:"—";position:absolute;left:0;color:var(--accent);font-family:var(--mono)}
+
+  .repo{display:flex;align-items:center;gap:15px;flex-wrap:wrap;text-decoration:none;color:inherit;
+    background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:20px 0 4px}
+  .repo:hover{border-color:var(--accent)}
+  .repo:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .repo .rtag{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;color:var(--accent-ink);
+    background:var(--accent);padding:5px 10px;border-radius:6px;font-weight:700}
+  .repo .rtxt b{display:block;font-size:14.5px;font-weight:700}
+  .repo .rtxt span{font-family:var(--mono);font-size:12px;color:var(--muted)}
+  .repo .rgo{margin-left:auto;color:var(--accent);font-family:var(--mono);font-size:13px;white-space:nowrap}
+  footer a{color:var(--accent);text-decoration:none}
+
+  footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--faint);
+    font-family:var(--mono);font-size:12px;line-height:1.7}
+  footer b{color:var(--muted)}
+</style>
+
+<div class="topbar"><div class="wrap">
+  <span class="brand">技术简报 · <b>Wi-Fi 射频测试自动化</b></span>
+  <button class="toggle" id="tg" aria-label="切换明暗主题">◐ 主题</button>
+</div></div>
+
+<header class="hero"><div class="wrap">
+  <p class="eyebrow">AI 赋能测试 · 内部技术简报</p>
+  <h1>AI 驱动的 WLAN 信令测试</h1>
+  <p class="lede">让 AI 操作射频综测仪：工程师用一句话说明测试意图，AI 自动完成从仪器配置、模组联网、逐点测量到生成报告的全过程——更快、更全、可复现。</p>
+  <svg class="trace" viewBox="0 0 760 66" preserveAspectRatio="none" aria-hidden="true">
+    <line class="base" x1="0" y1="52" x2="760" y2="52"></line>
+    <path d="M0,50 L120,49 L150,50 Q168,50 176,20 Q184,49 210,49 L360,48 L392,49 Q404,49 412,9 Q420,48 452,48 L560,49 L590,50 Q604,50 612,30 Q620,50 640,49 L760,48"></path>
+  </svg>
+  <dl class="specs">
+    <div><dt>效率</dt><dd>大半天 → <b>约 20 分钟</b></dd></div>
+    <div><dt>测试覆盖</dt><dd>全信道 × 多速率<br>2.4 &amp; 5 GHz 双频</dd></div>
+    <div><dt>一致性</dt><dd>全自动 · 可复现</dd></div>
+    <div><dt>交付</dt><dd>数据 + 对比报告</dd></div>
+  </dl>
+</div></header>
+
+<section><div class="wrap">
+  <p class="kicker"><i>01</i> 背景</p>
+  <h2>一项又慢、又依赖老师傅的活</h2>
+  <p>Wi-Fi 模组在研发与量产中，要反复验证一件事：<strong>发射功率是否达标、是否符合各国法规</strong>。传统做法，是工程师守着一台昂贵的无线综测仪，手动一个信道一个速率地设置、测量、抄录数据。</p>
+  <p>一个完整的测试矩阵，往往要耗掉工程师大半天；而且高度依赖个人经验、容易出错、换个人来做就难以复现。仪器越贵、经验越稀缺，这个瓶颈就越明显。</p>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker"><i>02</i> 我们做了什么</p>
+  <h2>让 AI 接管整个测试台</h2>
+  <p>我们把综测仪和被测模组，交给 AI 统一调度。工程师只需用<span class="em">自然语言</span>说明「要测哪些信道、哪些速率、看哪些指标」，AI 便自动跑完整条链路——无需再动手操作仪器界面。</p>
+  <div class="flow">
+    <div class="s"><span class="n">01</span><h4>说明意图</h4><p>一句话下达测试需求</p></div>
+    <div class="arw">→</div>
+    <div class="s"><span class="n">02</span><h4>AI 配置</h4><p>自动设置仪器、连上模组</p></div>
+    <div class="arw">→</div>
+    <div class="s"><span class="n">03</span><h4>自动测量</h4><p>逐信道逐速率采样校验</p></div>
+    <div class="arw">→</div>
+    <div class="s"><span class="n">04</span><h4>交付报告</h4><p>数据 + 图表 + 对比</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker"><i>03</i> 带来的价值</p>
+  <h2>「快」只是最表面的收益</h2>
+  <div class="feats">
+    <div class="feat"><p class="t"><span>提效</span>数小时 → 20 分钟</p><p class="d">原本占用工程师大半天的人工矩阵，压缩到后台自动完成，人力得以释放去做更有价值的分析。</p></div>
+    <div class="feat"><p class="t"><span>提质</span>更全、更稳</p><p class="d">覆盖全信道全速率，每个测量点多次取样并自动判定有效性，减少漏测与手抄错误。</p></div>
+    <div class="feat"><p class="t"><span>可复现</span>换人换天一致</p><p class="d">流程与参数被固化，结果稳定、可追溯，便于评审、留档与跨批次对比。</p></div>
+    <div class="feat"><p class="t"><span>沉淀</span>经验不再随人走</p><p class="d">把资深工程师的操作与「避坑」经验固化为可复用能力，降低对个别专家的依赖。</p></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker"><i>04</i> 实际成效</p>
+  <h2>已经在真实模组上跑出结果</h2>
+  <div class="statbig">
+    <div class="big">+8<span style="font-size:.42em"> dB</span></div>
+    <div class="lbl"><b>功率调整验证，一目了然</b><span>工程师修改模组的功率配置后，AI 自动完成前后对比，清晰测出 2.4 GHz 发射功率提升近 8 dB——改动是否生效、幅度多少，一张表说清。</span></div>
+  </div>
+  <ul class="clean">
+    <li><strong>多款模组横向对比</strong>：一次性测清三款不同厂商/固件模组的发射功率画像，快速定位差异与优劣。</li>
+    <li><strong>合规复测</strong>：切换到中国法规域后自动复测各信道功率，确认是否越限、是否需要回退。</li>
+    <li><strong>自动适配</strong>：面对不同厂商、不同接口的模组，AI 自行识别并调整连接方式，无需人工改脚本。</li>
+  </ul>
+</div></section>
+
+<section><div class="wrap">
+  <p class="kicker"><i>05</i> 意义与展望</p>
+  <h2>从「依赖某个人」到「依赖一套能力」</h2>
+  <p>这套方法真正的价值，不止是跑得快。它把一位资深射频工程师的操作、判断与踩过的坑，变成了<span class="em">随叫随到、不会遗忘、可持续复用</span>的能力——测试不再卡在某个人的时间和状态上。</p>
+  <p>更进一步，我们已把这套能力<span class="em">固化为一套开源工具集并发布到 GitHub</span>：测试流程、脚本与全部「避坑」经验都可版本化管理，任何工程师都能复用、审阅、持续演进——能力真正沉淀成了团队资产，而非个人记忆。</p>
+  <a class="repo" href="https://github.com/zxf1023818103/cmw-wlan-test" target="_blank" rel="noopener">
+    <span class="rtag">已开源 · GITHUB</span>
+    <span class="rtxt"><b>CMW-500 WLAN 信令测试自动化工具集</b><span>github.com/zxf1023818103/cmw-wlan-test</span></span>
+    <span class="rgo">查看仓库 →</span>
+  </a>
+  <p class="muted" style="margin-top:20px">下一步，可自然延伸到完整合规矩阵测试、量产快速筛选，以及与频谱仪、矢量网络分析仪等其它仪器的联动，形成一条端到端的自动化射频测试线。</p>
+</div></section>
+
+<footer><div class="wrap">
+  <b>内部技术简报</b> — AI 驱动的 Wi-Fi 射频测试自动化<br>
+  平台：R&amp;S CMW-500 无线综测仪 · 覆盖 2.4 &amp; 5 GHz 全信道多速率<br>
+  开源工具集：<a href="https://github.com/zxf1023818103/cmw-wlan-test" target="_blank" rel="noopener">github.com/zxf1023818103/cmw-wlan-test</a>
+</div></footer>
+
+<script>
+  (function(){
+    var root=document.documentElement, btn=document.getElementById('tg');
+    function cur(){var t=root.getAttribute('data-theme');
+      if(t)return t; return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
+    btn.addEventListener('click',function(){
+      root.setAttribute('data-theme', cur()==='dark'?'light':'dark');
+    });
+  })();
+</script>
+
+</body>
+</html>

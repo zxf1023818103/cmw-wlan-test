@@ -12,6 +12,8 @@ request inside Claude Code).
 > Built and hardened against real firmware **CMW `Base V3.7.40` / `WLAN Sig/Meas V3.7.32`**,
 > with Realtek Ameba / Ai-Thinker Wi-Fi modules as the DUT.
 
+📄 **管理层简报（中文）** — 高层视角的价值介绍：[`docs/briefing.zh.md`](docs/briefing.zh.md)（样式版 [`docs/briefing.html`](docs/briefing.html)）。
+
 ---
 
 ## What it measures
