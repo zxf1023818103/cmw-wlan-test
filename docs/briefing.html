@@ -112,6 +112,15 @@
   .statbig .lbl span{font-size:13.5px;color:var(--muted)}
   @media(max-width:520px){.statbig{grid-template-columns:1fr;gap:10px;text-align:left}}
 
+  .case p{margin:0 0 15px}
+  .case p .hl{color:var(--ink);font-weight:700}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:22px 0 8px}
+  .kpis div{background:var(--surface);padding:16px}
+  .kpis .k{font-family:var(--mono);font-size:clamp(19px,3.2vw,26px);font-weight:760;color:var(--accent);line-height:1;letter-spacing:-.01em}
+  .kpis .kl{font-size:12px;color:var(--muted);margin-top:7px;line-height:1.4}
+  @media(max-width:560px){.kpis{grid-template-columns:1fr}}
+
   ul.clean{margin:14px 0;padding-left:0;list-style:none;display:grid;gap:11px}
   ul.clean li{padding-left:24px;position:relative;font-size:15px}
   ul.clean li::before{content:"—";position:absolute;left:0;color:var(--accent);font-family:var(--mono)}
@@ -189,16 +198,19 @@
 
 <section><div class="wrap">
   <p class="kicker"><i>04</i> 实际成效</p>
-  <h2>已经在真实模组上跑出结果</h2>
-  <div class="statbig">
-    <div class="big">+8<span style="font-size:.42em"> dB</span></div>
-    <div class="lbl"><b>功率调整验证，一目了然</b><span>工程师改写 <b style="color:var(--ink)">Ai-Thinker BW20-12F</b> 模组的功率固件后，AI 自动完成前后对比，清晰测出 2.4 GHz 发射功率提升近 8 dB——改动是否生效、幅度多少，一张表说清。</span></div>
+  <h2>一次常规测试，补上了一直缺席的射频验证</h2>
+  <div class="case">
+    <p>过去受限于工作量与人力，固件测试里<span class="hl">从不包含射频发射功率测试</span>——太耗人、太占仪器。于是一串问题始终悬而未决：固件在不同<span class="hl">国家码</span>下功率如何？<span class="hl">SDK</span> 会不会悄悄影响发射功率？</p>
+    <p>最近一次 <span class="hl">Ai-Thinker BW20-12F</span> 的常规 AT 固件测试，我们第一次借 AI 补上这块缺口：在中国国家码配置下，自动测完 2.4 与 5 GHz 全频段、多信道、多速率的发射功率。结果立刻暴露隐患——<span class="hl">该固件发射功率明显偏低</span>，2.4 GHz CCK 仅约 +12 dBm。若不是这次测到，它会就这样流向产线。</p>
+    <p>定位并修正固件功率配置后，AI 复测确认：<span class="hl">2.4 GHz CCK 发射功率提升约 8 dB（~+12 → ~+19.5 dBm）</span>，其它速率也有 1~3 dB 改善——改动是否生效、幅度多少，一轮自动测量、一张对比表全部说清。</p>
+    <p class="muted">这在过去会被直接判为「不可能」：没人能一整天只干这一件事，全组仪器又只有一台、还得排队。而这一次，原本近一天的人工测量，AI 约 20 分钟跑完一轮，并<strong>无人值守地连续完成「改前 → 改后 → 复测」</strong>。</p>
   </div>
-  <ul class="clean">
-    <li><strong>多款模组横向对比</strong>：一次性测清三款不同厂商/固件模组的发射功率画像，快速定位差异与优劣。</li>
-    <li><strong>合规复测</strong>：切换到中国法规域后自动复测各信道功率，确认是否越限、是否需要回退。</li>
-    <li><strong>自动适配</strong>：面对不同厂商、不同接口的模组，AI 自行识别并调整连接方式，无需人工改脚本。</li>
-  </ul>
+  <div class="kpis">
+    <div><div class="k">≈20 分钟</div><div class="kl">一轮全矩阵<br>（过去近一天）</div></div>
+    <div><div class="k">+8 dB</div><div class="kl">2.4G CCK 功率<br>修正后验证</div></div>
+    <div><div class="k">出货前</div><div class="kl">拦下「功率偏低」<br>隐患</div></div>
+  </div>
+  <p class="muted" style="margin-top:14px">同一套能力，还顺带完成了多款模组的发射功率横向对比、国家码合规复测，以及对不同厂商接口的自动适配。</p>
 </div></section>
 
 <section><div class="wrap">
