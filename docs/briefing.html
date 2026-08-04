@@ -7,34 +7,16 @@
 <body>
 <title>一句话，测完一块 Wi-Fi 模组 — AI 驱动的信令测试 Skill</title>
 <style>
-  :root{
-    --bg:#0b0f13; --surface:#131b22; --surface2:#1a242c; --line:#27333d;
-    --ink:#dbe6ec; --muted:#8494a0; --faint:#5d6c77;
-    --accent:#36d2c0; --accent-ink:#0b0f13; --accent-dim:rgba(54,210,192,.13);
-    --hot:#f2a63b; --good:#54c98a; --bad:#e06a6a;
-    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
-    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
-    --maxw:760px;
-  }
-  @media (prefers-color-scheme: light){
-    :root{
-      --bg:#f2f5f4; --surface:#ffffff; --surface2:#e9eeee; --line:#d5dedd;
-      --ink:#16222a; --muted:#586a74; --faint:#8797a0;
-      --accent:#0c9585; --accent-ink:#ffffff; --accent-dim:rgba(12,149,133,.10);
-      --hot:#bf7513; --good:#1f9b5f; --bad:#c6483f;
-    }
-  }
-  :root[data-theme="dark"]{
-    --bg:#0b0f13; --surface:#131b22; --surface2:#1a242c; --line:#27333d;
-    --ink:#dbe6ec; --muted:#8494a0; --faint:#5d6c77;
-    --accent:#36d2c0; --accent-ink:#0b0f13; --accent-dim:rgba(54,210,192,.13);
-    --hot:#f2a63b; --good:#54c98a; --bad:#e06a6a;
-  }
-  :root[data-theme="light"]{
+  /* 白天（浅色）单主题 — 对任何 data-theme 都强制浅色，观看端夜间模式也保持白天 */
+  :root, :root[data-theme]{
     --bg:#f2f5f4; --surface:#ffffff; --surface2:#e9eeee; --line:#d5dedd;
     --ink:#16222a; --muted:#586a74; --faint:#8797a0;
     --accent:#0c9585; --accent-ink:#ffffff; --accent-dim:rgba(12,149,133,.10);
     --hot:#bf7513; --good:#1f9b5f; --bad:#c6483f;
+    --mono:ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    --maxw:760px;
+    color-scheme:light;
   }
   *{box-sizing:border-box}
   body{background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.75;
@@ -143,7 +125,7 @@
 
 <div class="topbar"><div class="wrap">
   <span class="brand">技术简报 · <b>Wi-Fi 射频测试自动化</b></span>
-  <button class="toggle" id="tg" aria-label="切换明暗主题">◐ 主题</button>
+  <span class="brand" style="color:var(--accent)">AI × 综测仪</span>
 </div></div>
 
 <header class="hero"><div class="wrap">
@@ -201,7 +183,7 @@
   <h2>一次常规测试，补上了一直缺席的射频验证</h2>
   <div class="case">
     <p>过去受限于工作量与人力，固件测试里<span class="hl">从不包含射频发射功率测试</span>——太耗人、太占仪器。于是一串问题始终悬而未决：固件在不同<span class="hl">国家码</span>下功率如何？<span class="hl">SDK</span> 会不会悄悄影响发射功率？</p>
-    <p>最近一次 <span class="hl">Ai-Thinker BW20-12F</span> 的常规 AT 固件测试，我们第一次借 AI 补上这块缺口：在中国国家码配置下，自动测完 2.4 与 5 GHz 全频段、多信道、多速率的发射功率。结果立刻暴露隐患——<span class="hl">该固件发射功率明显偏低</span>，2.4 GHz CCK 仅约 +12 dBm。若不是这次测到，它会就这样流向产线。</p>
+    <p>最近一次 <span class="hl">BW20-12F</span> 模组的常规 AT 固件测试，我们第一次借 AI 补上这块缺口：在中国国家码配置下，自动测完 2.4 与 5 GHz 全频段、多信道、多速率的发射功率。结果立刻暴露隐患——<span class="hl">该固件发射功率明显偏低</span>，2.4 GHz CCK 仅约 +12 dBm。若不是这次测到，它会就这样流向产线。</p>
     <p>定位并修正固件功率配置后，AI 复测确认：<span class="hl">2.4 GHz CCK 发射功率提升约 8 dB（~+12 → ~+19.5 dBm）</span>，其它速率也有 1~3 dB 改善——改动是否生效、幅度多少，一轮自动测量、一张对比表全部说清。</p>
     <p class="muted">这在过去会被直接判为「不可能」：没人能一整天只干这一件事，全组仪器又只有一台、还得排队。而这一次，原本近一天的人工测量，AI 约 20 分钟跑完一轮，并<strong>无人值守地连续完成「改前 → 改后 → 复测」</strong>。</p>
   </div>
@@ -238,16 +220,6 @@
   开源工具集：<a href="https://github.com/zxf1023818103/cmw-wlan-test" target="_blank" rel="noopener">github.com/zxf1023818103/cmw-wlan-test</a>
 </div></footer>
 
-<script>
-  (function(){
-    var root=document.documentElement, btn=document.getElementById('tg');
-    function cur(){var t=root.getAttribute('data-theme');
-      if(t)return t; return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}
-    btn.addEventListener('click',function(){
-      root.setAttribute('data-theme', cur()==='dark'?'light':'dark');
-    });
-  })();
-</script>
 
 </body>
 </html>
